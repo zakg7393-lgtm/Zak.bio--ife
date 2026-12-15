@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoTeach • Толық оқу және зертхана платформасы</title>
+  <style>
+    :root {
+      --bg: #07121a;
+      --card: #0e1e2b;
+      --card-2: #152c40;
+      --primary: #10b981;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e364a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { background: radial-gradient(circle at top, #0d273a 0%, var(--bg) 55%); color: var(--text); line-height: 1.6; padding-bottom: 64px; }
+    header {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.14));
+      border-bottom: 1px solid var(--border);
+      padding: 28px 18px;
+      text-align: center;
+    }
+    .badge { display: inline-block; background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; margin-bottom: 8px; }
+    header h1 { font-size: 1.85rem; font-weight: 800; margin-bottom: 6px; }
+    header p { color: #cbd5e1; max-width: 780px; margin: 0 auto; font-size: 0.94rem; }
+
+    .wrap { max-width: 1080px; margin: 20px auto 0; padding: 0 14px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; }
+    .tab-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; white-space: nowrap; font-size: 0.86rem;
+    }
+    .tab-btn.active { background: var(--primary); color: #032619; border-color: var(--primary); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    .box h2, .box h3 { color: #6ee7b7; margin-bottom: 8px; font-size: 1.12rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .sub-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 10px; }
+    .sub-card h4 { color: var(--accent); margin-bottom: 6px; font-size: 0.98rem; }
+
+    .appeal { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--primary); padding: 12px 14px; border-radius: 10px; margin-top: 10px; font-size: 0.92rem; }
+    .values-box { background: rgba(251, 191, 36, 0.08); border-left: 4px solid var(--gold); padding: 12px 14px; border-radius: 10px; margin-top: 10px; font-size: 0.92rem; }
+
+    label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.88rem; }
+    input[type="text"], input[type="range"], textarea, select {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; margin-bottom: 10px; font-size: 0.9rem;
+    }
+    input[type="range"] { padding: 0; accent-color: var(--primary); cursor: pointer; }
+
+    .btn {
+      background: var(--primary); color: #032619; border: none; padding: 9px 16px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.88rem;
+    }
+    .btn:hover { background: #34d399; }
+    .btn-sec {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+    }
+    .btn-del {
+      background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 7px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.82rem;
+    }
+
+    .sim-out { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--accent); padding: 12px; border-radius: 10px; margin-top: 8px; font-weight: 700; color: #7dd3fc; }
+    .saved-note { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--primary); padding: 10px 12px; border-radius: 10px; margin-top: 8px; font-size: 0.88rem; }
+
+    /* Animations section */
+    .anim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+    .anim-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+    .stage { height: 120px; border-radius: 12px; background: rgba(16, 185, 129, 0.06); border: 1px dashed rgba(148, 163, 184, 0.25); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; overflow: hidden; }
+    .sprite { font-size: 3rem; user-select: none; }
+    .paused { animation: none !important; }
+    .motion-sway { animation: sway 2.4s ease-in-out infinite; }
+    .motion-pulse { animation: pulse 1.8s ease-in-out infinite; }
+    .motion-float { animation: floatY 2.6s ease-in-out infinite; }
+    .motion-grow { animation: growStep 3s ease-in-out infinite; }
+    @keyframes sway { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+    @keyframes pulse { 0%, 100% { transform: scale(0.92); } 50% { transform: scale(1.18); } }
+    @keyframes floatY { 0%, 100% { transform: translateY(8px); } 50% { transform: translateY(-10px); } }
+    @keyframes growStep { 0%, 100% { transform: scale(0.8) translateY(6px); } 50% { transform: scale(1.2) translateY(-6px); } }
+
+    .media-frame { margin-top: 10px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--bg); padding: 10px; }
+    .media-frame img { max-width: 100%; max-height: 300px; border-radius: 8px; display: block; margin: 0 auto; }
+    iframe { width: 100%; height: 270px; border: 0; border-radius: 8px; }
+    .slide-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 10px; }
+    .slide-title { font-size: 1.05rem; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
+
+    .q-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 12px; }
+    .q-item h4 { margin-bottom: 10px; font-size: 0.95rem; }
+    .opt { display: block; width: 100%; text-align: left; background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 9px 12px; border-radius: 8px; margin-bottom: 6px; cursor: pointer; font-size: 0.88rem; }
+    .opt.ok { background: rgba(16,185,129,0.22); border-color: var(--primary); color: #a7f3d0; font-weight: 700; }
+    .opt.bad { background: rgba(239,68,68,0.22); border-color: var(--danger); color: #fecaca; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="badge">🌿 ECOTEACH • ЭКОМӘДЕНИЕТ ПЛАТФОРМАСЫ</div>
+    <h1>EcoTeach: оқу, виртуалды зертхана және анимация</h1>
+    <p>1–4 бөлімдер, 2 дәптер тапсырмасы, әр бөлімде виртуалды зертхана мен қорытынды, оқушы үндеуі, рефлексия, анимация, медиа, 10 тест және тәрбие бөлімі</p>
+  </header>
+
+  <main class="wrap">
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="openTab('b1', this)">1-Бөлім (3 сағ)</button>
+      <button class="tab-btn" onclick="openTab('b2', this)">2-Бөлім (10 сағ)</button>
+      <button class="tab-btn" onclick="openTab('b3', this)">3-Бөлім (9 сағ)</button>
+      <button class="tab-btn" onclick="openTab('b4', this)">4-Бөлім (8 сағ)</button>
+      <button class="tab-btn" onclick="openTab('anim', this)">🎬 Анимация бөлімі</button>
+      <button class="tab-btn" onclick="openTab('media', this)">📺 Видео • Слайд • Сурет</button>
+      <button class="tab-btn" onclick="openTab('test10', this)">🧪 10 Тест (Ғылыми сауаттылық)</button>
+      <button class="tab-btn" onclick="openTab('edu', this)">🇰🇿 Құндылық • Тәрбие • Кері байланыс</button>
+    </nav>
+
+    <!-- 1-БӨЛІМ -->
+    <section id="b1" class="view active">
+      <div class="box">
+        <h2>1-БӨЛІМ: EcoTeach — Эко-стартап және биоиндикация методологиясы (3 сағат)</h2>
+        <p class="sub"><strong>Сабақ тақырыптары:</strong> 1.1. EcoTeach және Green Science: экологиялық проблеманы анықтау, күнтізбелік жоспар; 1.2. Цифрлық экомәдениет: iNaturalist, PlantNet және ашық деректер (Citizen Science) арқылы экожүйені картаға түсіру.</p>
+        <p class="sub"><strong>Сабақ мақсаттары:</strong> экологиялық мәселені анықтап, зерттеу жоспарын құру; ашық деректер (iNaturalist, PlantNet) арқылы экожүйені картаға түсіру.</p>
+
+        <div class="grid-2">
+          <div class="sub-card">
+            <h4>📓 Оқушы дәптері — 1-тапсырма</h4>
+            <p class="sub">Мектеп ауласындағы ең өзекті 1 экологиялық проблеманы жазып, бақылау уақыты мен құралдарын белгілеңіз.</p>
+            <textarea rows="2" id="nb1_1" placeholder="1-тапсырма жауабы..."></textarea>
+            <button class="btn" onclick="saveText('nb1_1', 'out_b1')">Сақтау</button>
+          </div>
+          <div class="sub-card">
+            <h4>📓 Оқушы дәптері — 2-тапсырма</h4>
+            <p class="sub">iNaturalist немесе PlantNet бақылауы бойынша кездескен 2 өсімдік/тірі ағза түрінің тіркеу дерегін жазыңыз.</p>
+            <textarea rows="2" id="nb1_2" placeholder="2-тапсырма жауабы..."></textarea>
+            <button class="btn" onclick="saveText('nb1_2', 'out_b1')">Сақтау</button>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <h4>🔬 Виртуалды зертхана 1: Экожүйе бақылау нүктелерін картаға түсіру индексi</h4>
+          <label>Тіркелген түрлер саны: <span id="v1_sp_lbl">8</span></label>
+          <input type="range" id="v1_sp" min="1" max="25" value="8" oninput="sim1()" />
+          <label>Геокоординат/фото расталған бақылау (%): <span id="v1_acc_lbl">75%</span></label>
+          <input type="range" id="v1_acc" min="10" max="100" value="75" oninput="sim1()" />
+          <div class="sim-out" id="v1_res">Карта сапа индексі: 78 / 100</div>
+          <label style="margin-top:10px;">Виртуалды зертхана қорытындысы (1-бөлім):</label>
+          <textarea rows="2" id="conc1" placeholder="1-виртуалды зертхана бойынша қысқаша қорытынды..."></textarea>
+          <button class="btn" onclick="saveText('conc1', 'out_b1')">Қорытындыны сақтау</button>
+        </div>
+
+        <div class="appeal"><strong>📢 Оқушы үндеуі (1-бөлім):</strong> «Табиғатты шеттен бақылап қана қоймай, әр бақылауды нақты дерекпен дәлелдеп, туған өлкенің тірі картасын бірге жасайық!»</div>
+        <div class="sub-card">
+          <h4>🪞 Рефлексия (1-бөлім)</h4>
+          <input type="text" id="ref1" placeholder="Бүгінгі сабақта нені түсіндім, қандай сұрағым бар?" />
+          <button class="btn-sec" onclick="saveText('ref1', 'out_b1')">Рефлексияны тіркеу</button>
+        </div>
+        <div id="out_b1"></div>
+      </div>
+    </section>
+
+    <!-- 2-БӨЛІМ -->
+    <section id="b2" class="view">
+      <div class="box">
+        <h2>2-БӨЛІМ: EcoTeach — Өсімдіктер биоиндикациясы және фиторемедиация (10 сағат)</h2>
+        <p class="sub"><strong>Сабақ тақырыптары:</strong> 2.1. Вегетативті мүшелер және гербарий; 2.2. Қалалық ауа ластануының жапырақ анатомиясы мен лептесіктерге әсері; 2.3. Кутикула және лотос эффектісі; 2.4. Қышқыл жаңбыр мен ауыр металдардың тұқым өну энергиясына әсері; 2.5. Өсімдіктер иммунитеті; 2.6. Ысырапсыз тұтыну математикасы және аллелопатия/биогербицидтер; 2.7. Фиторемедиация; 2.8. Табиғи фито-ауксиндер мен цитокининдер арқылы тамырлану.</p>
+        <p class="sub"><strong>Сабақ мақсаттары:</strong> өсімдік бейімделулерін зерттеу, стресс факторларының өну энергиясына әсерін бағалау, фиторемедиация және табиғи тамырлану тәсілдерін салыстыру.</p>
+
+        <div class="grid-2">
+          <div class="sub-card">
+            <h4>📓 Оқушы дәптері — 1-тапсырма</h4>
+            <p class="sub">Өсімдіктің вегетативті мүшесінің ортаға бейімделу белгісін және лотос эффектісінің маңызын жазыңыз.</p>
+            <textarea rows="2" id="nb2_1" placeholder="1-тапсырма жауабы..."></textarea>
+            <button class="btn" onclick="saveText('nb2_1', 'out_b2')">Сақтау</button>
+          </div>
+          <div class="sub-card">
+            <h4>📓 Оқушы дәптері — 2-тапсырма</h4>
+            <p class="sub">Аллелопатия/биогербицид пен фиторемедиацияның артықшылығын қысқаша сипаттаңыз.</p>
+            <textarea rows="2" id="nb2_2" placeholder="2-тапсырма жауабы..."></textarea>
+            <button class="btn" onclick="saveText('nb2_2', 'out_b2')">Сақтау</button>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <h4>🔬 Виртуалды зертхана 2: Тұқымның өну энергиясы мен фиторемедиация</h4>
+          <label>Стресс/ластану деңгейі (%): <span id="v2_st_lbl">40%</span></label>
+          <input type="range" id="v2_st" min="0" max="100" value="40" oninput="sim2()" />
+          <label>Фиторемедиация тиімділігі (%): <span id="v2_ph_lbl">50%</span></label>
+          <input type="range" id="v2_ph" min="0" max="100" value="50" oninput="sim2()" />
+          <div class="sim-out" id="v2_res">Тұқымның өну энергиясы: 74%</div>
+          <label style="margin-top:10px;">Виртуалды зертхана қорытындысы (2-бөлім):</label>
+          <textarea rows="2" id="conc2" placeholder="2-виртуалды зертхана бойынша қысқаша қорытынды..."></textarea>
+          <button class="btn" onclick="saveText('conc2', 'out_b2')">Қорытындыны сақтау</button>
+        </div>
+
+        <div class="appeal"><strong>📢 Оқушы үндеуі (2-бөлім):</strong> «Әр жасыл өсімдік — табиғаттың тірі сүзгісі. Жасыл желекті қорғайық, зиянды әсерлерді азайтайық!»</div>
+        <div class="sub-card">
+          <h4>🪞 Рефлексия (2-бөлім)</h4>
+          <input type="text" id="ref2" placeholder="Тәжірибе барысында қандай қорытындыға келдім?" />
+          <button class="btn-sec" onclick="saveText('ref2', 'out_b2')">Рефлексияны тіркеу</button>
+        </div>
+        <div id="out_b2"></div>
+      </div>
+    </section>
+
+    <!-- 3-БӨЛІМ -->
+    <section id="b3" class="view">
+      <div class="box">
+        <h2>3-БӨЛІМ: EcoTeach — Су, топырақ және ауа экожүйелерінің биоиндикациясы (9 сағат)</h2>
+        <p class="sub"><strong>Сабақ тақырыптары:</strong> 3.1. Лихеноиндикация (мектеп ауласы мен саябақтардың ауа тазалығын қыналар арқылы бағалау); 3.2. Су қоймаларының биоиндикациясы (макрозообентос және балдырлар); 3.3. Топырақ құнарлылығы мен тұздануын биоиндикациялау; 3.4. Балдырлар және микропластик; 3.5. Топырақ микробиомасы мен қарапайымдылар.</p>
+        <p class="sub"><strong>Сабақ мақсаттары:</strong> қыналар, бентос/балдырлар және топырақ көрсеткіштері арқылы ортаның тазалығын анықтау, су экожүйесіндегі микропластик қаупін бағалау.</p>
+
+        <div class="grid-2">
+          <div class="sub-card">
+            <h4>📓 Оқушы дәптері — 1-тапсырма</h4>
+            <p class="sub">Мектеп ауласында немесе саябақта кездескен қыналардың түрі мен орналасқан жеріне қарай ауа тазалығын жазыңыз.</p>
+            <textarea rows="2" id="nb3_1" placeholder="1-тапсырма жауабы..."></textarea>
+            <button class="btn" onclick="saveText('nb3_1', 'out_b3')">Сақтау</button>
+          </div>
+          <div class="sub-card">
+            <h4>📓 Оқушы дәптері — 2-тапсырма</h4>
+            <p class="sub">Топырақтың тұздануы немесе судағы микропластик тірі ағзаларға қалай әсер ететінін жазыңыз.</p>
+            <textarea rows="2" id="nb3_2" placeholder="2-тапсырма жауабы..."></textarea>
+            <button class="btn" onclick="saveText('nb3_2', 'out_b3')">Сақтау</button>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <h4>🔬 Виртуалды зертхана 3: Лихеноиндикация және су/топырақ сапасы</h4>
+          <label>Қына/индикатор түрлерінің алуантүрлілігі (1–10): <span id="v3_lk_lbl">6</span></label>
+          <input type="range" id="v3_lk" min="1" max="10" value="6" oninput="sim3()" />
+          <label>Микропластик/тұздану үлесі (%): <span id="v3_mp_lbl">25%</span></label>
+          <input type="range" id="v3_mp" min="0" max="100" value="25" oninput="sim3()" />
+          <div class="sim-out" id="v3_res">Экожүйе тазалық баллы: 68 / 100</div>
+          <label style="margin-top:10px;">Виртуалды зертхана қорытындысы (3-бөлім):</label>
+          <textarea rows="2" id="conc3" placeholder="3-виртуалды зертхана бойынша қысқаша қорытынды..."></textarea>
+          <button class="btn" onclick="saveText('conc3', 'out_b3')">Қорытындыны сақтау</button>
+        </div>
+
+        <div class="appeal"><strong>📢 Оқушы үндеуі (3-бөлім):</strong> «Таза су мен құнарлы топырақ — болашақ ұрпақтың негізі. Бірреттік пластикті азайтып, табиғи тепе-теңдікті сақтайық!»</div>
+        <div class="sub-card">
+          <h4>🪞 Рефлексия (3-бөлім)</h4>
+          <input type="text" id="ref3" placeholder="Биоиндикация әдісі маған қандай жаңа дағды берді?" />
+          <button class="btn-sec" onclick="saveText('ref3', 'out_b3')">Рефлексияны тіркеу</button>
+        </div>
+        <div id="out_b3"></div>
+      </div>
+    </section>
+
+    <!-- 4-БӨЛІМ -->
+    <section id="b4" class="view">
+      <div class="box">
+        <h2>4-БӨЛІМ: EcoTeach — Биоэкономика және өлкелік эко-инновациялар (8 сағат)</h2>
+        <p class="sub"><strong>Сабақ тақырыптары:</strong> 4.1. «Ақылды жасушалық матрица»: саңырауқұлақ мицелийінен биоматериал; 4.2. Ауылшаруашылық қалдықтары (сабан, қамыс, күнбағыс қауызы); 4.3. Өсімдіктердің фитонцидтік белсенділігі, кофе қоюы мен жұмыртқа қабығынан өнімдер; 4.4. Сүт ақуызынан (казеиннен) «жасыл» желім; 4.5. Қорытынды жоба: «Жасыл мектеп» экологиялық паспорты.</p>
+        <p class="sub"><strong>Сабақ мақсаттары:</strong> табиғи шикізат пен қалдықтардан экологиялық өнім жасау идеяларын негіздеу, «Жасыл мектеп» паспортына арналған нақты шешім ұсыну.</p>
+
+        <div class="grid-2">
+          <div class="sub-card">
+            <h4>📓 Оқушы дәптері — 1-тапсырма</h4>
+            <p class="sub">Мицелий, сабан/қамыс/күнбағыс қауызы немесе казеин/фитонцид негізіндегі 1 эко-өнім идеясын жазыңыз.</p>
+            <textarea rows="2" id="nb4_1" placeholder="1-тапсырма жауабы..."></textarea>
+            <button class="btn" onclick="saveText('nb4_1', 'out_b4')">Сақтау</button>
+          </div>
+          <div class="sub-card">
+            <h4>📓 Оқушы дәптері — 2-тапсырма</h4>
+            <p class="sub">«Жасыл мектеп» экологиялық паспортына енгізетін 2 нақты ұсынысты жазыңыз.</p>
+            <textarea rows="2" id="nb4_2" placeholder="2-тапсырма жауабы..."></textarea>
+            <button class="btn" onclick="saveText('nb4_2', 'out_b4')">Сақтау</button>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <h4>🔬 Виртуалды зертхана 4: Биоматериал және «Жасыл мектеп» әсері</h4>
+          <label>Биоқалдықты қайта өңдеу үлесі (%): <span id="v4_rc_lbl">55%</span></label>
+          <input type="range" id="v4_rc" min="0" max="100" value="55" oninput="sim4()" />
+          <label>Фитонцид/табиғи бастама белсенділігі (%): <span id="v4_ft_lbl">65%</span></label>
+          <input type="range" id="v4_ft" min="0" max="100" value="65" oninput="sim4()" />
+          <div class="sim-out" id="v4_res">«Жасыл мектеп» эко-индексі: 75 / 100</div>
+          <label style="margin-top:10px;">Виртуалды зертхана қорытындысы (4-бөлім):</label>
+          <textarea rows="2" id="conc4" placeholder="4-виртуалды зертхана бойынша қысқаша қорытынды..."></textarea>
+          <button class="btn" onclick="saveText('conc4', 'out_b4')">Қорытындыны сақтау</button>
+        </div>
+
+        <div class="appeal"><strong>📢 Оқушы үндеуі (4-бөлім):</strong> «Қалдықты қорқынышты қоқыс емес, жаңа эко-шешімге айналдыра алатын білімді буын болайық!»</div>
+        <div class="sub-card">
+          <h4>🪞 Рефлексия (4-бөлім)</h4>
+          <input type="text" id="ref4" placeholder="«Жасыл мектеп» жобасына қандай үлес қоса аламын?" />
+          <button class="btn-sec" onclick="saveText('ref4', 'out_b4')">Рефлексияны тіркеу</button>
+        </div>
+        <div id="out_b4"></div>
+      </div>
+    </section>
+
+    <!-- АНИМАЦИЯ БӨЛІМІ -->
+    <section id="anim" class="view">
+      <div class="box">
+        <h2>🎬 EcoTeach Анимация бөлімі (мұғалім қосады / алып тастайды)</h2>
+        <p class="sub">Мұғалім жаңа анимация қоса алады, қозғалысын тоқтатып/қоса алады және қажет емесін өшіре алады.</p>
+
+        <div class="sub-card">
+          <div class="grid-2">
+            <div>
+              <label>Анимация тақырыбы</label>
+              <input type="text" id="animTitle" placeholder="Мысалы: Фиторемедиация әсері" />
+            </div>
+            <div>
+              <label>Белгі / Эмодзи</label>
+              <input type="text" id="animIcon" value="🌱" maxlength="6" />
+            </div>
+          </div>
+          <label>Қозғалыс түрі</label>
+          <select id="animMotion">
+            <option value="motion-grow">Өсу / Азаю</option>
+            <option value="motion-sway">Тербеліс</option>
+            <option value="motion-float">Қалқу</option>
+            <option value="motion-pulse">Лүпіл</option>
+          </select>
+          <label>Қысқаша түсіндірме</label>
+          <input type="text" id="animDesc" placeholder="Сабаққа қысқаша сипаттама..." />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" onclick="addAnim()">+ Анимация қосу</button>
+            <button class="btn-sec" onclick="resetAnim()">Бастапқы үлгіні қайтару</button>
+          </div>
+        </div>
+
+        <div class="anim-grid" id="animGrid"></div>
+      </div>
+    </section>
+
+    <!-- ВИДЕО • СЛАЙД • СУРЕТ -->
+    <section id="media" class="view">
+      <div class="box">
+        <h3>📺 Видео қосатын бөлім</h3>
+        <input type="text" id="ytInput" placeholder="YouTube сілтемесін қойыңыз..." />
+        <button class="btn" onclick="loadVideo()">Видеоны көрсету</button>
+        <div class="media-frame" id="videoBox"><p class="sub" style="margin:0;">Видео әлі қосылмаған.</p></div>
+      </div>
+
+      <div class="box">
+        <h3>📊 Слайд бөлімі</h3>
+        <div class="slide-box" id="slideView"></div>
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <button class="btn-sec" onclick="prevSlide()">← Алдыңғы слайд</button>
+          <button class="btn" onclick="nextSlide()">Келесі слайд →</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>🖼️ Сурет бөлімі</h3>
+        <input type="text" id="imgUrl" placeholder="Сурет сілтемесін қойыңыз (https://...)" />
+        <input type="file" id="imgFile" accept="image/*" onchange="loadFileImg(event)" style="margin-bottom:10px;" />
+        <button class="btn" onclick="loadUrlImg()">Сілтемеден сурет көрсету</button>
+        <div class="media-frame" id="imgBox"><p class="sub" style="margin:0;">Сурет әлі қосылмаған.</p></div>
+      </div>
+    </section>
+
+    <!-- 10 ТЕСТ: ҒЫЛЫМИ САУАТТЫЛЫҚ -->
+    <section id="test10" class="view">
+      <div class="box">
+        <h2>🧪 10 сұрақтық тест — Ғылыми сауаттылық</h2>
+        <p class="sub" id="score10">Нәтиже: 0 / 10</p>
+      </div>
+      <div id="quiz10Area"></div>
+    </section>
+
+    <!-- ҰЛТТЫҚ ҚҰНДЫЛЫҚ • ТӘРБИЕ • КЕРІ БАЙЛАНЫС -->
+    <section id="edu" class="view">
+      <div class="box">
+        <h2>🇰🇿 EcoTeach Ұлттық құндылық бөлімі</h2>
+        <div class="values-box">
+          <strong>Туған жерге сүйіспеншілік, еңбекқорлық және табиғатпен үйлесім:</strong> «Бұлақ көрсең — көзін аш», «Жер — қазына» қағидалары оқушылардың өлке табиғатын қорғау, зерттеу және жауапкершілік мәдениетімен ұштасады.
+        </div>
+      </div>
+
+      <div class="box">
+        <h2>🌱 Тәрбие бөлімі</h2>
+        <div class="sub-card">
+          <ul style="padding-left:18px; color:#cbd5e1; font-size:0.9rem;">
+            <li><strong>Экологиялық жауапкершілік:</strong> айналадағы орта мен мектеп тазалығына ұқыпты қарау.</li>
+            <li><strong>Үнемділік:</strong> ресурстарды (су, энергия, қағаз, материалдар) ысырапсыз пайдалану.</li>
+            <li><strong>Зерттеу әдебі:</strong> бақылау деректерін нақты тіркеу және ортақ пікірді құрметтеу.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2>💬 Кері байланыс</h2>
+        <label>Аты-жөніңіз / Рөліңіз:</label>
+        <input type="text" id="fbName" placeholder="Мысалы: 8-сынып оқушысы немесе мұғалім" />
+        <label>Пікір / Ұсыныс:</label>
+        <textarea rows="3" id="fbText" placeholder="Сабақ немесе платформа бойынша пікіріңізді жазыңыз..."></textarea>
+        <button class="btn" onclick="saveFeedback()">Кері байланыс жіберу</button>
+        <div id="fbList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function openTab(id, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function saveText(inputId, targetId) {
+      const val = document.getElementById(inputId).value.trim();
+      if (!val) return;
+      const div = document.createElement('div');
+      div.className = 'saved-note';
+      div.textContent = val;
+      document.getElementById(targetId).prepend(div);
+      document.getElementById(inputId).value = '';
+    }
+
+    function sim1() {
+      const sp = +document.getElementById('v1_sp').value;
+      const acc = +document.getElementById('v1_acc').value;
+      document.getElementById('v1_sp_lbl').textContent = sp;
+      document.getElementById('v1_acc_lbl').textContent = acc + '%';
+      const idx = Math.min(100, Math.round(sp * 3 + acc * 0.45));
+      document.getElementById('v1_res').textContent = `Карта сапа индексі: ${idx} / 100`;
+    }
+    function sim2() {
+      const st = +document.getElementById('v2_st').value;
+      const ph = +document.getElementById('v2_ph').value;
+      document.getElementById('v2_st_lbl').textContent = st + '%';
+      document.getElementById('v2_ph_lbl').textContent = ph + '%';
+      const germ = Math.max(5, Math.min(100, Math.round(92 - st * 0.65 + ph * 0.2)));
+      document.getElementById('v2_res').textContent = `Тұқымның өну энергиясы: ${germ}%`;
+    }
+    function sim3() {
+      const lk = +document.getElementById('v3_lk').value;
+      const mp = +document.getElementById('v3_mp').value;
+      document.getElementById('v3_lk_lbl').textContent = lk;
+      document.getElementById('v3_mp_lbl').textContent = mp + '%';
+      const score = Math.max(0, Math.min(100, Math.round(lk * 8 + (100 - mp) * 0.35)));
+      document.getElementById('v3_res').textContent = `Экожүйе тазалық баллы: ${score} / 100`;
+    }
+    function sim4() {
+      const rc = +document.getElementById('v4_rc').value;
+      const ft = +document.getElementById('v4_ft').value;
+      document.getElementById('v4_rc_lbl').textContent = rc + '%';
+      document.getElementById('v4_ft_lbl').textContent = ft + '%';
+      const idx = Math.min(100, Math.round(rc * 0.55 + ft * 0.45));
+      document.getElementById('v4_res').textContent = `«Жасыл мектеп» эко-индексі: ${idx} / 100`;
+    }
+    sim1(); sim2(); sim3(); sim4();
+
+    const ANIM_KEY = 'ecoteach_anim_v1';
+    const baseAnims = [
+      { id: 1, title: 'Қыналар және ауа тазалығы', icon: '🌿', motion: 'motion-sway', desc: 'Ауа ағынындағы тірі индикатордың қозғалысы.' },
+      { id: 2, title: 'Тұқымның өну динамикасы', icon: '🌱', motion: 'motion-grow', desc: 'Өскіннің өсуін көрнекі көрсету.' },
+      { id: 3, title: 'Су экожүйесінің бөлшектері', icon: '💧', motion: 'motion-float', desc: 'Су ортасындағы қозғалысты бақылау.' }
+    ];
+    let animList = JSON.parse(localStorage.getItem(ANIM_KEY) || 'null') || [...baseAnims];
+
+    function saveAnimState() {
+      localStorage.setItem(ANIM_KEY, JSON.stringify(animList));
+    }
+
+    function renderAnim() {
+      const grid = document.getElementById('animGrid');
+      if (!animList.length) {
+        grid.innerHTML = '<p class="sub">Анимациялар тізімі бос. Жаңасын қосыңыз.</p>';
+        return;
+      }
+      grid.innerHTML = animList.map(a => `
+        <article class="anim-card">
+          <div>
+            <div class="stage"><div class="sprite ${a.motion}" id="sp_${a.id}">${a.icon}</div></div>
+            <div style="font-weight:700; color:#6ee7b7; margin-bottom:4px;">${a.title}</div>
+            <p class="sub" style="margin-bottom:10px;">${a.desc}</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-sec" onclick="toggleSp(${a.id})">Тоқтату / Қосу</button>
+            <button class="btn-del" onclick="delAnim(${a.id})">Алып тастау</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function addAnim() {
+      const t = document.getElementById('animTitle').value.trim();
+      if (!t) return;
+      const ic = document.getElementById('animIcon').value.trim() || '🌿';
+      const mo = document.getElementById('animMotion').value;
+      const de = document.getElementById('animDesc').value.trim() || 'EcoTeach сабақ анимациясы.';
+      animList.unshift({ id: Date.now(), title: t, icon: ic, motion: mo, desc: de });
+      saveAnimState();
+      renderAnim();
+      document.getElementById('animTitle').value = '';
+      document.getElementById('animDesc').value = '';
+    }
+
+    function delAnim(id) {
+      animList = animList.filter(item => item.id !== id);
+      saveAnimState();
+      renderAnim();
+    }
+
+    function toggleSp(id) {
+      const el = document.getElementById('sp_' + id);
+      if (el) el.classList.toggle('paused');
+    }
+
+    function resetAnim() {
+      animList = [...baseAnims];
+      saveAnimState();
+      renderAnim();
+    }
+    renderAnim();
+
+    function loadVideo() {
+      const raw = document.getElementById('ytInput').value.trim();
+      if (!raw) return;
+      let id = raw;
+      const m1 = raw.match(/v=([^&]+)/);
+      const m2 = raw.match(/youtu\.be\/([^?]+)/);
+      if (m1) id = m1[1];
+      else if (m2) id = m2[1];
+      document.getElementById('videoBox').innerHTML = `<iframe src="https://www.youtube.com/embed/${id}" allowfullscreen></iframe>`;
+    }
+
+    const slides = [
+      { t: 'Слайд 1: EcoTeach — Экомәдениет және зерттеу', b: 'Мектеп пен өлкедегі нақты экологиялық жағдайды ғылыми бақылау және дерек арқылы талдау.' },
+      { t: 'Слайд 2: Биоиндикация және өсімдіктер', b: 'Қыналар, жапырақ лептесіктері, тұқымның өну энергиясы және фиторемедиация арқылы ортаны бағалау.' },
+      { t: 'Слайд 3: Биоэкономика және «Жасыл мектеп»', b: 'Табиғи биоматериалдар мен қалдықты азайту шешімдерін біріктіріп, мектептің эко-паспортын құру.' }
+    ];
+    let sIdx = 0;
+    function drawSlide() {
+      document.getElementById('slideView').innerHTML = `<div class="slide-title">${slides[sIdx].t}</div><p class="sub" style="margin:0;">${slides[sIdx].b}</p>`;
+    }
+    function nextSlide() { sIdx = (sIdx + 1) % slides.length; drawSlide(); }
+    function prevSlide() { sIdx = (sIdx - 1 + slides.length) % slides.length; drawSlide(); }
+    drawSlide();
+
+    function loadUrlImg() {
+      const url = document.getElementById('imgUrl').value.trim();
+      if (!url) return;
+      document.getElementById('imgBox').innerHTML = `<img src="${url}" alt="Сурет" />`;
+    }
+    function loadFileImg(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { document.getElementById('imgBox').innerHTML = `<img src="${ev.target.result}" alt="Сурет" />`; };
+      reader.readAsDataURL(file);
+    }
+
+    const q10 = [
+      { q: '1. Биоиндикация дегеніміз не?', a: ['Тірі ағзалар арқылы орта жағдайын бағалау', 'Тек термометрмен ауа өлшеу', 'Тау жыныстарының жасын анықтау'], ok: 0 },
+      { q: '2. Citizen Science (ашық ғылым) платформалары оқушыға не береді?', a: ['Нақты бақылау деректерін тіркеп, ортақ талдауға', 'Тек көркем сурет салуға', 'Дерексіз болжам жасауға'], ok: 0 },
+      { q: '3. Ауа ластануы артқанда жапырақ лептесіктері мен өсімдік күйінде қандай әсер болуы мүмкін?', a: ['Газ алмасу мен фотосинтез тежеліп, күйзеліс белгілері байқалады', 'Қоректенбей-ақ шексіз өседі', 'Лептесіктер жойылып кетеді'], ok: 0 },
+      { q: '4. Лотос эффектісінің негізгі қасиеті қандай?', a: ['Су тамшыларының бетке жұқпай сырғып түсуі (гидрофобтық)', 'Суды сіңіріп алуы', 'Металды ерітуі'], ok: 0 },
+      { q: '5. Тұқымның өну энергиясын биотестілеуде бақылау үлгісі (таза су) не үшін қажет?', a: ['Стресс/ластаушы әсерін салыстырып өлшеу үшін', 'Тұқымды кептіру үшін', 'Тек түсін өзгерту үшін'], ok: 0 },
+      { q: '6. Фиторемедиация әдісінің мәні неде?', a: ['Өсімдіктер көмегімен топырақ пен суды тазарту', 'Пластикті өртеу', 'Топырақты тұздандыру'], ok: 0 },
+      { q: '7. Лихеноиндикация қай ортаның тазалығын зерттеуде жиі қолданылады?', a: ['Атмосфералық ауаның тазалығын', 'Тек теңіз түбін', 'Ғарыш кеңістігін'], ok: 0 },
+      { q: '8. Су экожүйесіндегі микропластик қандай қауіп төндіреді?', a: ['Қоректік тізбекке еніп, тірі ағзаларға әсер етуі мүмкін', 'Су тығыздығын нөлге түсіреді', 'Балдырларды фотосинтезсіз көбейтеді'], ok: 0 },
+      { q: '9. Саңырауқұлақ мицелийі мен табиғи биоматериалдар неге бағытталған?', a: ['Табиғи және қайта өңделетін биоматериал алуға', 'Улы қалдық көбейтуге', 'Топырақты құнарсыз етуге'], ok: 0 },
+      { q: '10. «Жасыл мектеп» экологиялық паспортының басты мақсаты қандай?', a: ['Мектептің нақты экологиялық жағдайын бағалап, жақсарту жоспарын жасау', 'Тек есеп үшін қағаз толтыру', 'Бақылауды тоқтату'], ok: 0 }
+    ];
+    let c10 = 0;
+    const seen10 = new Set();
+    function build10() {
+      document.getElementById('quiz10Area').innerHTML = q10.map((item, i) => `
+        <div class="q-item">
+          <h4>${item.q}</h4>
+          ${item.a.map((opt, j) => `<button class="opt" onclick="pick10(${i},${j},this)">${opt}</button>`).join('')}
+        </div>
+      `).join('');
+    }
+    function pick10(i, j, btn) {
+      if (seen10.has(i)) return;
+      seen10.add(i);
+      const all = btn.parentElement.querySelectorAll('.opt');
+      if (j === q10[i].ok) { btn.classList.add('ok'); c10++; }
+      else { btn.classList.add('bad'); all[q10[i].ok].classList.add('ok'); }
+      document.getElementById('score10').textContent = `Нәтиже: ${c10} / 10`;
+    }
+    build10();
+
+    function saveFeedback() {
+      const n = document.getElementById('fbName').value.trim() || 'Қатысушы';
+      const t = document.getElementById('fbText').value.trim();
+      if (!t) return;
+      const div = document.createElement('div');
+      div.className = 'saved-note';
+      div.innerHTML = `<strong>${n}:</strong> ${t}`;
+      document.getElementById('fbList').prepend(div);
+      document.getElementById('fbText').value = '';
+    }
+  </script>
+</body>
+</html>
