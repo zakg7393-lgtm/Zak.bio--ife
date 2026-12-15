@@ -1,0 +1,212 @@
+Міне, бәрі бір жинақта — бір ғана index.html файлы. Ішінде сабақтар, \text{CO}_2 тренажері, тест пен кесте, және эко-чат бар.
+Қайда қоясыз?
+ * GitHub (Zak-bio/ecoteach): Code → index.html ашыңыз (жоқ болса Add file → Create new file арқылы index.html деп атаңыз) → барлығын өшіріп, төмендегі кодты салыңыз → Commit changes.
+ * Сайт сілтемесі: Settings → Pages → Branch: main таңдасаңыз, [https://zak-bio.github.io/ecoteach/](https://zak-bio.github.io/ecoteach/) адресінде ашылады.
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoTeach • Green Lab</title>
+  <style>
+    :root {
+      --bg: #f3f8f4; --surface: #fff; --alt: #eaf4ec;
+      --text: #14261b; --muted: #4a6353; --primary: #1b7a43;
+      --dark: #12582f; --warn: #d97706; --danger: #dc2626;
+      --border: #cfe2d4; --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: linear-gradient(135deg, var(--dark), var(--primary)); color: #fff; padding: 18px; position: sticky; top: 0; z-index: 10; }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 16px; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav button { background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.3); padding: 8px 14px; border-radius: 999px; font-weight: 600; cursor: pointer; }
+    .nav button.active, .nav button:hover { background: #fff; color: var(--dark); }
+    main { padding: 24px 0 48px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 16px; }
+    .two { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; margin-top: 16px; }
+    @media (max-width: 780px) { .two { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .badge { display: inline-block; background: var(--alt); color: var(--dark); font-size: .78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
+    h2, h3 { color: var(--dark); margin-bottom: 8px; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: var(--dark); }
+    .ctrl { margin-bottom: 14px; }
+    .ctrl label { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .meter { text-align: center; background: var(--alt); border: 2px solid var(--border); border-radius: var(--radius); padding: 22px; }
+    .ppm { font-size: 2.6rem; font-weight: 800; margin: 6px 0; }
+    .pill { display: inline-block; color: #fff; font-weight: 700; padding: 5px 14px; border-radius: 999px; font-size: .9rem; }
+    .q { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .opt { display: block; padding: 7px 10px; margin: 5px 0; background: var(--bg); border-radius: 8px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { background: var(--alt); color: var(--dark); }
+    .chat-box { height: 260px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { padding: 9px 13px; border-radius: 12px; max-width: 82%; font-size: .94rem; }
+    .bot { background: #fff; border: 1px solid var(--border); align-self: flex-start; }
+    .me { background: var(--primary); color: #fff; align-self: flex-end; }
+    .chat-row { display: flex; gap: 8px; }
+    .chat-row input, #sname { flex: 1; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border); font-size: .95rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div>
+        <h1>EcoTeach • Green Lab</h1>
+        <small>Экология, биология және сандық гигиена</small>
+      </div>
+      <nav class="nav">
+        <button class="active" data-tab="lessons">Сабақтар</button>
+        <button data-tab="sim">CO₂ Тренажер</button>
+        <button data-tab="quiz">Тест</button>
+        <button data-tab="chat">Эко-Чат</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="lessons" class="panel active">
+      <div class="card">
+        <span class="badge">8-сынып</span>
+        <h2>Негізгі модульдер</h2>
+        <p>Ауа сапасы, көру гигиенасы және микропластик бойынша қысқа шолу.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <span class="badge">Ауа</span>
+          <h3>CO₂ шоғыры</h3>
+          <p>Сыныптағы қолайлы бағдар — <strong>≤ 1000 ppm</strong>. Артып кетсе, ұйқышылдық пен зейіннің әлсіреуі байқалады.</p>
+        </div>
+        <div class="card">
+          <span class="badge">Гигиена</span>
+          <h3>Экран және көз</h3>
+          <p>Ұзақ экран уақыты көзді қажытады. Әр 20 минут сайын алысқа қарап, үзіліс жасаңыз.</p>
+        </div>
+        <div class="card">
+          <span class="badge">Экология</span>
+          <h3>Микропластик</h3>
+          <p>Ұсақ пластик бөлшектері су мен топырақта сақталып, қоректік тізбекке өтуі мүмкін.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sim" class="panel">
+      <div class="two">
+        <div class="card">
+          <h2>Сыныптағы CO₂ моделі</h2>
+          <div class="ctrl"><label><span>Оқушы саны</span><span id="vS">25</span></label><input id="rS" type="range" min="5" max="40" value="25"></div>
+          <div class="ctrl"><label><span>Сабақ (мин)</span><span id="vM">35</span></label><input id="rM" type="range" min="5" max="45" value="35"></div>
+          <div class="ctrl"><label><span>Желдету (мин)</span><span id="vV">5</span></label><input id="rV" type="range" min="0" max="20" value="5"></div>
+        </div>
+        <div class="card meter">
+          <div>Болжам (норма ≤ 1000 ppm)</div>
+          <div id="ppmOut" class="ppm">1150 ppm</div>
+          <div id="pillOut" class="pill" style="background:var(--warn)">Орташа</div>
+          <p id="noteOut" style="margin-top:12px;color:var(--muted)"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz" class="panel">
+      <div class="two">
+        <div class="card">
+          <h2>Тест</h2>
+          <div class="ctrl"><label for="sname">Оқушы аты-жөні</label><input id="sname" type="text" placeholder="Аты-жөні" style="width:100%"></div>
+          <div id="qBox"></div>
+          <button id="saveScore" class="btn">Сақтау</button>
+          <p id="qRes" style="margin-top:10px;font-weight:700"></p>
+        </div>
+        <div class="card">
+          <h2>Нәтижелер</h2>
+          <table><thead><tr><th>Оқушы</th><th>Ұпай</th></tr></thead><tbody id="scoresBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="chat" class="panel">
+      <div class="card">
+        <h2>Эко-Чат</h2>
+        <div id="chatBox" class="chat-box">
+          <div class="msg bot">Сәлем! CO₂, көз гигиенасы немесе микропластик туралы сұрақ қойыңыз.</div>
+        </div>
+        <form id="chatForm" class="chat-row">
+          <input id="chatTxt" type="text" placeholder="Сұрақ..." required />
+          <button class="btn" type="submit">Жіберу</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll(".nav button").forEach(b => b.onclick = () => {
+      document.querySelectorAll(".nav button, .panel").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      document.getElementById(b.dataset.tab).classList.add("active");
+    });
+
+    const rS = document.getElementById("rS"), rM = document.getElementById("rM"), rV = document.getElementById("rV");
+    function calcCO2() {
+      const s = +rS.value, m = +rM.value, v = +rV.value;
+      vS.textContent = s; vM.textContent = m; vV.textContent = v;
+      const ppm = Math.max(400, Math.min(2400, Math.round(420 + s * m * 1.15 - v * 48)));
+      ppmOut.textContent = ppm + " ppm";
+      if (ppm <= 1000) {
+        pillOut.textContent = "Қалыпты"; pillOut.style.background = "var(--primary)";
+        noteOut.textContent = "Ауа сапасы оқуға қолайлы.";
+      } else if (ppm <= 1500) {
+        pillOut.textContent = "Орташа"; pillOut.style.background = "var(--warn)";
+        noteOut.textContent = "Үзілісте желдеткен дұрыс.";
+      } else {
+        pillOut.textContent = "Жоғары"; pillOut.style.background = "var(--danger)";
+        noteOut.textContent = "Тезірек желдету қажет.";
+      }
+    }
+    [rS, rM, rV].forEach(i => i.oninput = calcCO2);
+    calcCO2();
+
+    const qs = [
+      { q: "1. Сыныптағы CO₂ қалыпты бағдары қандай?", o: ["≤ 1000 ppm", "2500 ppm", "4000 ppm"], a: 0 },
+      { q: "2. Көзді экран шаршауынан қалай сақтаймыз?", o: ["Жарықты өшіріп отыру", "Үзіліс жасап, алысқа қарау", "Үздіксіз 3 сағат қарау"], a: 1 },
+      { q: "3. Микропластик қайда түсуі мүмкін?", o: ["Тек металға", "Су, топырақ және қоректік тізбекке", "Тек бұлтқа"], a: 1 }
+    ];
+    qBox.innerHTML = qs.map((x, i) => `<div class="q"><strong>${x.q}</strong>` +
+      x.o.map((t, j) => `<label class="opt"><input type="radio" name="q${i}" value="${j}"> ${t}</label>`).join("") + `</div>`).join("");
+
+    let rows = JSON.parse(localStorage.getItem("ecoteach_rows") || '[{"n":"Айзере Қ.","s":"3/3"}]');
+    const drawRows = () => scoresBody.innerHTML = rows.map(r => `<tr><td>${r.n}</td><td>${r.s}</td></tr>`).join("");
+    drawRows();
+
+    saveScore.onclick = () => {
+      const n = sname.value.trim() || "Оқушы";
+      let c = 0;
+      qs.forEach((x, i) => { const el = document.querySelector(`input[name="q${i}"]:checked`); if (el && +el.value === x.a) c++; });
+      const res = `${c}/${qs.length}`;
+      qRes.textContent = `${n}: ${res}`;
+      rows.unshift({ n, s: res });
+      rows = rows.slice(0, 10);
+      localStorage.setItem("ecoteach_rows", JSON.stringify(rows));
+      drawRows();
+    };
+
+    chatForm.onsubmit = e => {
+      e.preventDefault();
+      const txt = chatTxt.value.trim(); if (!txt) return;
+      chatBox.innerHTML += `<div class="msg me">${txt}</div>`;
+      chatTxt.value = "";
+      const low = txt.toLowerCase();
+      let ans = "CO₂ (≤ 1000 ppm), көз гигиенасы немесе микропластик туралы сұраңыз.";
+      if (low.includes("co2") || low.includes("ауа")) ans = "Сыныпта CO₂ 1000 ppm шамасында болғаны жақсы. Үзілісте желдетіңіз.";
+      else if (low.includes("көз") || low.includes("экран")) ans = "Әр 20 минут сайын 20 секунд алысқа қараңыз.";
+      else if (low.includes("пластик")) ans = "Микропластик ұзақ сақталады; көп реттік бұйымдар қалдықты азайтады.";
+      setTimeout(() => { chatBox.innerHTML += `<div class="msg bot">${ans}</div>`; chatBox.scrollTop = chatBox.scrollHeight; }, 150);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    };
+  </script>
+</body>
+</html>
+
